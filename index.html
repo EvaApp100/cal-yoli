@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7D9B84">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Adviento Para Ti">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<title>Calendario de Adviento · Para ti</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg: #F6F1E8;
+  --surface: #FFFDF9;
+  --surface-soft: #FBF6EE;
+  --fg: #2B2A27;
+  --muted: #6E685F;
+  --sage: #6E8F76;
+  --sage-soft: #E5EFE7;
+  --rose: #C97D8A;
+  --rose-soft: #F9EBEF;
+  --gold: #C69E57;
+  --gold-soft: #F5EBD6;
+  --line: rgba(198, 158, 87, 0.35);
+  --shadow: 0 10px 28px rgba(46, 38, 28, 0.08);
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: radial-gradient(circle at top, #FBF8F2 0%, var(--bg) 75%);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+
+.wrap {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) calc(56px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
+}
+
+.hero {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 28px;
+  padding: 24px 20px 20px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+
+.hero-kicker {
+  display: inline-block;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--sage);
+  background: var(--sage-soft);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.hero h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 5vw, 2.55rem);
+  font-weight: 700;
+  margin: 10px 0 4px;
+  line-height: 1.1;
+  color: var(--fg);
+}
+
+.hero-sub {
+  margin: 0 auto;
+  max-width: 480px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  color: var(--fg);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+button, input, textarea, select { font-family: inherit; }
+button { cursor: pointer; }
+
+.btn {
+  min-height: 40px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  font-weight: 600;
+  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn.primary {
+  background: var(--sage);
+  border-color: var(--sage);
+  color: #FFFFFF;
+}
+.btn.rose {
+  background: var(--rose);
+  border-color: var(--rose);
+  color: #FFFFFF;
+}
+
+.grid-24 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.door {
+  min-height: 126px;
+  border-radius: 20px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(46, 38, 28, 0.05);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.door[data-kind="photo"] {
+  background: linear-gradient(180deg, #FFFDF9 0%, var(--rose-soft) 100%);
+  border-color: rgba(201, 125, 138, 0.42);
+}
+
+.door[data-kind="botanical"] {
+  background: linear-gradient(180deg, #FFFDF9 0%, var(--sage-soft) 100%);
+  border-color: rgba(110, 143, 118, 0.42);
+}
+
+.door[data-kind="music"] {
+  background: linear-gradient(180deg, #FFFDF9 0%, var(--gold-soft) 100%);
+  border-color: rgba(198, 158, 87, 0.65);
+}
+
+.door:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(46, 38, 28, 0.1);
+}
+
+.door.locked {
+  background: rgba(255, 253, 249, 0.55);
+  border-style: dashed;
+  border-color: rgba(110, 104, 95, 0.28);
+  color: var(--muted);
+  box-shadow: none;
+}
+
+.door.opened {
+  background: var(--surface);
+  border-style: solid;
+}
+
+.door-num {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.door-icon {
+  font-size: 1.35rem;
+  line-height: 1.1;
+}
+
+.door-sub {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.door.opened .door-sub {
+  color: var(--sage);
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+.shake { animation: shake 0.3s ease; }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(34, 30, 24, 0.58);
+  backdrop-filter: blur(3px);
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+
+.modal {
+  width: 100%;
+  max-width: 490px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 26px;
+  padding: 20px;
+  box-shadow: 0 20px 44px rgba(24, 20, 14, 0.28);
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-head h2 {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.art-frame {
+  margin-top: 14px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  background: var(--surface-soft);
+  aspect-ratio: 1 / 1;
+  max-height: 320px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.art-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.music-box {
+  padding: 24px 18px;
+  text-align: center;
+  width: 100%;
+}
+
+.music-box .big-note {
+  font-size: 3.2rem;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.poetic-msg {
+  margin: 16px 0 4px;
+  padding: 16px 14px;
+  border-radius: 18px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  font-family: var(--font-serif);
+  font-size: 1.38rem;
+  font-weight: 600;
+  line-height: 1.38;
+  text-align: center;
+  color: var(--fg);
+  white-space: pre-line;
+}
+
+.field { margin-top: 14px; }
+.field label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.field input, .field textarea, .field select {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(110, 104, 95, 0.3);
+  background: #FFFFFF;
+  color: var(--fg);
+  font-size: 0.88rem;
+}
+.field textarea { min-height: 68px; resize: vertical; }
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  justify-content: center;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--fg);
+  color: #FFFDF9;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 50;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="hero-kicker">24 días contigo</span>
+    <h1 id="cal-title">Calendario de Adviento · Para ti</h1>
+    <p class="hero-sub">Un pequeño refugio diario con recuerdos nuestros y acuarelas botánicas para acompañarte este diciembre.</p>
+    <div class="hero-meta">
+      <span class="pill" id="date-pill">🌿 Hoy: 4 de diciembre</span>
+      <span class="pill" id="count-pill">Abiertos: 0 / 24</span>
+    </div>
+    <div class="toolbar">
+      <button class="btn primary" type="button" id="open-today-btn">✨ Abrir día de hoy</button>
+      <button class="btn" type="button" id="settings-btn">⚙️ Personalizar</button>
+    </div>
+  </header>
+
+  <main class="grid-24" id="grid-24"></main>
+</div>
+
+<div class="modal-backdrop" id="day-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-title">Día 1</h2>
+      <button class="close-btn" type="button" id="close-day-modal" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="art-frame" id="modal-art-frame"></div>
+    <p class="poetic-msg" id="modal-message"></p>
+    <div class="field">
+      <label for="note-input">💌 Tu nota o pensamiento de hoy (se guarda en tu móvil)</label>
+      <textarea id="note-input" placeholder="Escribe aquí algo para recordar este día..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn primary" type="button" id="save-note-btn">Guardar nota</button>
+      <button class="btn rose" type="button" id="heart-btn">❤️ Me ha emocionado</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="settings-title">⚙️ Personalizar calendario</h2>
+      <button class="close-btn" type="button" id="close-settings-modal" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="field">
+      <label for="title-input">Título del calendario</label>
+      <input id="title-input" type="text">
+    </div>
+
+    <div class="field">
+      <label for="song-url-input">Enlace de la canción especial del Día 24 (Spotify, YouTube...)</label>
+      <input id="song-url-input" type="url" placeholder="https://open.spotify.com/track/...">
+    </div>
+
+    <div class="field">
+      <label for="sim-day-select">Simular día de diciembre (0 = fecha real del móvil)</label>
+      <select id="sim-day-select"></select>
+    </div>
+
+    <div class="field">
+      <label for="edit-day-select">Editar mensaje o imagen de un día</label>
+      <select id="edit-day-select"></select>
+      <textarea id="edit-day-msg" style="margin-top:8px;"></textarea>
+      <label for="upload-photo-input" style="margin-top:8px;">Subir foto desde este dispositivo para este día (opcional)</label>
+      <input id="upload-photo-input" type="file" accept="image/*">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn primary" type="button" id="save-settings-btn">Guardar cambios</button>
+      <button class="btn" type="button" id="export-json-btn">📋 Copiar copia JSON</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+
+  var DEFAULT_DAYS = [
+    { day: 1, kind: "photo", emoji: "📸", label: "Recuerdo", img: "./Imágenes/IMG_2098.JPG", msg: "Hay personas que hacen los años mejores solo por estar.\nGracias por ser una de ellas. ❤️" },
+    { day: 2, kind: "botanical", emoji: "🌿", label: "Lavanda", img: "./Acuarelas/lavanda.jpg", msg: "No necesitas hacerlo perfecto.\nSolo seguir avanzando." },
+    { day: 3, kind: "botanical", emoji: "🌿", label: "Eucalipto", img: "./Acuarelas/eucalipto.jpg", msg: "Lo que hoy cuesta también forma parte del camino.\nConfía en ti." },
+    { day: 4, kind: "photo", emoji: "📸", label: "Recuerdo", img: "./Imágenes/IMG_20251227_134337", msg: "Algunas personas son hogar.\nAunque no compartan techo." },
+    { day: 5, kind: "botanical", emoji: "🌿", label: "Peonía", img: "./Acuarelas/peonia.jpg", msg: "No te exijas florecer siempre.\nTambién es bonito descansar." },
+    { day: 6, kind: "botanical", emoji: "🌿", label: "Helechos", img: "./Acuarelas/helechos.jpg", msg: "Eres más fuerte de lo que recuerdas.\nY más valiente de lo que crees." },
+    { day: 7, kind: "photo", emoji: "📸", label: "Recuerdo", img: "./Imágenes/IMG_6803.JPG", msg: "La vida cambia.\nNuestra historia sigue aquí." },
+    { day: 8, kind: "botanical", emoji: "🌿", label: "Amapolas", img: "./Acuarelas/amapolas.jpg", msg: "Respira.\nYa has superado días más difíciles." },
+    { day: 9, kind: "botanical", emoji: "🌿", label: "Rama de olivo", img: "./Acuarelas/rama olivo.jpg", msg: "Todo pasa.\nIncluso aquello que parecía eterno." },
+    { day: 10, kind: "photo", emoji: "📸", label: "Recuerdo", img: "./Imágenes/IMG_6455.JPG", msg: "Qué suerte la mía.\nHaber coincidido contigo." },
+    { day: 11, kind: "botanical", emoji: "🌿", label: "Margarita", img: "./Acuarelas/margarita.jpg", msg: "Hoy sé tan amable contigo\ncomo lo eres con los demás." },
+    { day: 12, kind: "botanical", emoji: "🌿", label: "Rosa", img: "./Acuarelas/rosa.jpg", msg: "No te rindas ahora.\nLo mejor aún puede llegar." },
+    { day: 13, kind: "photo", emoji: "📸", label: "Recuerdo", img: "./Imágenes/IMG_6707", msg: "Hay recuerdos que no envejecen.\nEste es uno de ellos." },
+    { day: 14, kind: "botanical", emoji: "🌿", label: "Lavanda", img: "./Acuarelas/lavanda.jpg", msg: "Tu luz no desaparece.\nSolo hay días que cuesta verla." },
+    { day: 15, kind: "botanical", emoji: "🌿", label: "Eucalipto", img: "./Acuarelas/eucalipto.jpg", msg: "Mereces paz.\nNo solo sobrevivir." },
+    { day: 16, kind: "photo", emoji: "📸", label: "Recuerdo", img: "./Imágenes/IMG-20150522-WA0010.JPG", msg: "Algunas amistades son regalos.\nTú eres uno de ellos." },
+    { day: 17, kind: "botanical", emoji: "🌿", label: "Hortensias", img: "./Acuarelas/hortensias.jpg", msg: "Paso a paso.\nSin prisa también se llega." },
+    { day: 18, kind: "botanical", emoji: "🌿", label: "Camelia", img: "./Acuarelas/camelia.jpg", msg: "Eres suficiente.\nIncluso en tus peores días." },
+    { day: 19, kind: "photo", emoji: "📸", label: "Recuerdo", img: "./Imágenes/IMG_4564", msg: "Gracias por cada recuerdo.\nY por los que quedan." },
+    { day: 20, kind: "botanical", emoji: "🌿", label: "Lavanda", img: "./Acuarelas/lavanda.jpg", msg: "Todo florece a su tiempo.\nTú también." },
+    { day: 21, kind: "botanical", emoji: "🌿", label: "Peonía", img: "./Acuarelas/peonia.jpg", msg: "Lo que buscas fuera\nya vive dentro de ti." },
+    { day: 22, kind: "photo", emoji: "📸", label: "Recuerdo", img: "./Imágenes/IMG_20251227_134337.jpg", msg: "Siempre tendrás un lugar seguro.\nAl menos en mi corazón." },
+    { day: 23, kind: "botanical", emoji: "🌿", label: "Eucalipto dorado", img: "./Acuarelas/eucalipto dorado.jpg", msg: "Mira todo lo que has superado.\nSiéntete orgullosa." },
+    { day: 24, kind: "music", emoji: "🎵", label: "La canción", img: "", msg: "Este último regalo no se lee.\nSe escucha. ❤️" }
+  ];
+
+  var STORAGE_KEY = "calendario_adviento_amiga_v2";
+
+  function defaultState() {
+    return {
+      title: "Calendario de Adviento · Para ti",
+      songUrl: "",
+      simDay: 0,
+      days: DEFAULT_DAYS.map(function (d) { return Object.assign({}, d); }),
+      opened: {},
+      loved: {},
+      notes: {}
+    };
+  }
+
+  var state = defaultState();
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      var parsed = JSON.parse(saved);
+      state = Object.assign(defaultState(), parsed);
+      if (!Array.isArray(state.days) || state.days.length !== 24) {
+        state.days = DEFAULT_DAYS.map(function (d) { return Object.assign({}, d); });
+      }
+    }
+  } catch (e) {}
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function toast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove("show"); }, 2300);
+  }
+
+  function getActiveDay() {
+    if (state.simDay >= 1 && state.simDay <= 24) return state.simDay;
+    var now = new Date();
+    if (now.getMonth() === 11) {
+      return Math.min(24, Math.max(1, now.getDate()));
+    }
+    return 4;
+  }
+
+  var currentModalDay = null;
+
+  function renderGrid() {
+    var active = getActiveDay();
+    document.getElementById("cal-title").textContent = state.title || "Calendario de Adviento · Para ti";
+    document.getElementById("date-pill").textContent = "🌿 Hoy: " + active + " de diciembre" + (state.simDay ? " (simulado)" : "");
+
+    var grid = document.getElementById("grid-24");
+    grid.textContent = "";
+    var openedCount = 0;
+
+    state.days.forEach(function (item) {
+      var d = item.day;
+      var unlocked = d <= active;
+      var isOpened = !!state.opened[d];
+      var isLoved = !!state.loved[d];
+      if (isOpened) openedCount++;
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "door" + (!unlocked ? " locked" : "") + (isOpened ? " opened" : "");
+      btn.setAttribute("data-kind", item.kind);
+
+      var num = document.createElement("span");
+      num.className = "door-num";
+      num.textContent = String(d);
+
+      var ico = document.createElement("span");
+      ico.className = "door-icon";
+      ico.textContent = !unlocked ? "🔒" : isLoved ? "❤️" : item.emoji;
+
+      var sub = document.createElement("span");
+      sub.className = "door-sub";
+      if (!unlocked) {
+        var diff = d - active;
+        sub.textContent = "Faltan " + diff + (diff === 1 ? " día" : " días");
+      } else if (isOpened) {
+        sub.textContent = item.label;
+      } else {
+        sub.textContent = item.kind === "photo" ? "Recuerdo" : item.kind === "music" ? "Sorpresa final" : "Acuarela";
+      }
+
+      btn.append(num, ico, sub);
+
+      btn.addEventListener("click", function () {
+        if (!unlocked) {
+          btn.classList.remove("shake");
+          void btn.offsetWidth;
+          btn.classList.add("shake");
+          toast("🔒 Aún no toca abrir este día");
+          return;
+        }
+        openDay(d);
+      });
+
+      grid.appendChild(btn);
+    });
+
+    document.getElementById("count-pill").textContent = "Abiertos: " + openedCount + " / 24";
+  }
+
+  function openDay(dayNum) {
+    currentModalDay = dayNum;
+    if (!state.opened[dayNum]) {
+      state.opened[dayNum] = true;
+      saveState();
+      renderGrid();
+    }
+    var item = state.days[dayNum - 1];
+    document.getElementById("modal-title").textContent = "Día " + dayNum + " · " + item.label;
+    document.getElementById("modal-message").textContent = item.msg;
+    document.getElementById("note-input").value = state.notes[dayNum] || "";
+
+    var frame = document.getElementById("modal-art-frame");
+    frame.textContent = "";
+    if (item.kind === "music") {
+      var mbox = document.createElement("div");
+      mbox.className = "music-box";
+      var noteIco = document.createElement("div");
+      noteIco.className = "big-note";
+      noteIco.textContent = "🎵";
+      var p = document.createElement("p");
+      p.style.cssText = "margin:0 0 14px;color:var(--muted);font-size:0.9rem;";
+      p.textContent = state.songUrl
+        ? "Pulsa el botón para escuchar la canción que elegí para ti."
+        : "Puedes añadir el enlace de vuestra canción en ⚙️ Personalizar.";
+      mbox.append(noteIco, p);
+      if (state.songUrl) {
+        var link = document.createElement("a");
+        link.href = state.songUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "btn rose";
+        link.style.textDecoration = "none";
+        link.textContent = "▶️ Escuchar nuestra canción";
+        mbox.append(link);
+      }
+      frame.appendChild(mbox);
+    } else {
+      var img = document.createElement("img");
+      img.src = encodeURI(item.img);
+      img.alt = item.label;
+      frame.appendChild(img);
+    }
+
+    var heartBtn = document.getElementById("heart-btn");
+    heartBtn.textContent = state.loved[dayNum] ? "❤️ Guardado en favoritos" : "❤️ Me ha emocionado";
+
+    document.getElementById("day-modal").classList.add("open");
+  }
+
+  document.getElementById("close-day-modal").addEventListener("click", function () {
+    document.getElementById("day-modal").classList.remove("open");
+  });
+
+  document.getElementById("save-note-btn").addEventListener("click", function () {
+    if (!currentModalDay) return;
+    var val = document.getElementById("note-input").value.trim();
+    if (val) state.notes[currentModalDay] = val;
+    else delete state.notes[currentModalDay];
+    saveState();
+    toast("💌 Nota guardada");
+  });
+
+  document.getElementById("heart-btn").addEventListener("click", function () {
+    if (!currentModalDay) return;
+    if (state.loved[currentModalDay]) {
+      delete state.loved[currentModalDay];
+      toast("Quitado de favoritos");
+    } else {
+      state.loved[currentModalDay] = true;
+      toast("❤️ Marcado con cariño");
+    }
+    saveState();
+    renderGrid();
+    document.getElementById("heart-btn").textContent = state.loved[currentModalDay]
+      ? "❤️ Guardado en favoritos"
+      : "❤️ Me ha emocionado";
+  });
+
+  document.getElementById("open-today-btn").addEventListener("click", function () {
+    openDay(getActiveDay());
+  });
+
+  var simSel = document.getElementById("sim-day-select");
+  var opt0 = document.createElement("option");
+  opt0.value = "0";
+  opt0.textContent = "0 — Usar fecha real de hoy";
+  simSel.appendChild(opt0);
+
+  var editSel = document.getElementById("edit-day-select");
+  for (var i = 1; i <= 24; i++) {
+    var o1 = document.createElement("option");
+    o1.value = String(i);
+    o1.textContent = "Simular día " + i + " de diciembre";
+    simSel.appendChild(o1);
+
+    var o2 = document.createElement("option");
+    o2.value = String(i);
+    o2.textContent = "Día " + i + " — " + state.days[i - 1].label;
+    editSel.appendChild(o2);
+  }
+
+  function syncEditFields() {
+    var idx = (parseInt(editSel.value, 10) || 1) - 1;
+    document.getElementById("edit-day-msg").value = state.days[idx].msg;
+    document.getElementById("upload-photo-input").value = "";
+  }
+  editSel.addEventListener("change", syncEditFields);
+
+  document.getElementById("settings-btn").addEventListener("click", function () {
+    document.getElementById("title-input").value = state.title;
+    document.getElementById("song-url-input").value = state.songUrl || "";
+    simSel.value = String(state.simDay || 0);
+    syncEditFields();
+    document.getElementById("settings-modal").classList.add("open");
+  });
+
+  document.getElementById("close-settings-modal").addEventListener("click", function () {
+    document.getElementById("settings-modal").classList.remove("open");
+  });
+
+  document.getElementById("save-settings-btn").addEventListener("click", function () {
+    state.title = document.getElementById("title-input").value.trim() || "Calendario de Adviento · Para ti";
+    state.songUrl = document.getElementById("song-url-input").value.trim();
+    state.simDay = parseInt(simSel.value, 10) || 0;
+
+    var idx = (parseInt(editSel.value, 10) || 1) - 1;
+    var newMsg = document.getElementById("edit-day-msg").value.trim();
+    if (newMsg) state.days[idx].msg = newMsg;
+
+    var fileInp = document.getElementById("upload-photo-input");
+    if (fileInp.files && fileInp.files[0]) {
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        state.days[idx].img = ev.target.result;
+        saveState();
+        renderGrid();
+        document.getElementById("settings-modal").classList.remove("open");
+        toast("✨ Cambios y foto guardados");
+      };
+      reader.readAsDataURL(fileInp.files[0]);
+    } else {
+      saveState();
+      renderGrid();
+      document.getElementById("settings-modal").classList.remove("open");
+      toast("✨ Cambios guardados");
+    }
+  });
+
+  document.getElementById("export-json-btn").addEventListener("click", function () {
+    var payload = JSON.stringify({ title: state.title, songUrl: state.songUrl, days: state.days }, null, 2);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(payload).then(function () {
+        toast("📋 Copia JSON guardada en el portapapeles");
+      });
+    }
+  });
+
+  renderGrid();
+})();
+</script>
+</body>
+</html>
