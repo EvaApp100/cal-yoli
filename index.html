@@ -555,34 +555,6 @@ button { font-family: inherit; cursor: pointer; }
     </div>
   </div>
 </div>
-
-<!-- MODAL PERSONALIZAR (quitar antes de enviar a tu amiga) -->
-<div class="modal-backdrop" id="custom-modal" role="dialog" aria-modal="true" aria-labelledby="custom-title">
-  <div class="modal">
-    <div class="modal-head">
-      <h2 id="custom-title">⚙️ Modo pruebas y ajustes</h2>
-      <button class="close-btn" type="button" id="close-custom-modal" aria-label="Cerrar">✕</button>
-    </div>
-    <label class="check-row">
-      <input type="checkbox" id="unlock-all-check">
-      <span>Desbloquear todas las casillas (1 al 24) para probar</span>
-    </label>
-    <div class="field">
-      <label for="sim-day-input">Simular día de diciembre (1–24, vacío = fecha real)</label>
-      <input type="number" id="sim-day-input" min="1" max="24" placeholder="Ej. 24">
-    </div>
-    <div class="field">
-      <label for="edit-day-select">Editar un día concreto</label>
-      <select id="edit-day-select" style="width:100%;padding:10px 12px;border-radius:14px;border:1.5px solid rgba(201,138,24,0.38);background:#fff;"></select>
-    </div>
-    <div class="field">
-      <label for="edit-msg-input">Mensaje del día seleccionado</label>
-      <textarea id="edit-msg-input"></textarea>
-    </div>
-    <div class="modal-actions">
-      <button class="btn green" type="button" id="save-custom-btn">Guardar cambios</button>
-      <button class="btn" type="button" id="reset-progress-btn">🔄 Reiniciar abiertos</button>
-    </div>
   </div>
 </div>
 
@@ -853,64 +825,7 @@ button { font-family: inherit; cursor: pointer; }
     openDay(getActiveDay());
   });
 
-  // --- BLOQUE PERSONALIZAR (quitar antes de enviar a tu amiga) ---
-  var customModal = document.getElementById("custom-modal");
-  var editSelect = document.getElementById("edit-day-select");
-  for (var d = 1; d <= 24; d++) {
-    var opt = document.createElement("option");
-    opt.value = d;
-    opt.textContent = "Día " + d + " (" + DAYS[d - 1].label + ")";
-    editSelect.appendChild(opt);
-  }
-
-  function syncCustomModal() {
-    document.getElementById("unlock-all-check").checked = !!state.unlockAll;
-    document.getElementById("sim-day-input").value = state.simDay || "";
-    var selDay = Number(editSelect.value || 1);
-    document.getElementById("edit-msg-input").value = getDayMessage(DAYS[selDay - 1]);
-  }
-
-  document.getElementById("customize-btn").addEventListener("click", function () {
-    syncCustomModal();
-    customModal.classList.add("open");
-  });
-
-  document.getElementById("close-custom-modal").addEventListener("click", function () {
-    customModal.classList.remove("open");
-  });
-
-  editSelect.addEventListener("change", function () {
-    var selDay = Number(editSelect.value);
-    document.getElementById("edit-msg-input").value = getDayMessage(DAYS[selDay - 1]);
-  });
-
-  document.getElementById("save-custom-btn").addEventListener("click", function () {
-    state.unlockAll = document.getElementById("unlock-all-check").checked;
-    var simVal = parseInt(document.getElementById("sim-day-input").value, 10);
-    state.simDay = (!isNaN(simVal) && simVal >= 1 && simVal <= 24) ? simVal : null;
-    var selDay = Number(editSelect.value);
-    var editedMsg = document.getElementById("edit-msg-input").value;
-    if (editedMsg && editedMsg !== DAYS[selDay - 1].msg) {
-      state.customMsgs[selDay] = editedMsg;
-    } else {
-      delete state.customMsgs[selDay];
-    }
-    saveState();
-    renderGrid();
-    customModal.classList.remove("open");
-    toast("⚙️ Cambios guardados");
-  });
-
-  document.getElementById("reset-progress-btn").addEventListener("click", function () {
-    state.opened = {};
-    state.loved = {};
-    state.simDay = null;
-    saveState();
-    syncCustomModal();
-    renderGrid();
-    toast("🔄 Progreso reiniciado");
-  });
-  // --- FIN BLOQUE PERSONALIZAR ---
+  
 
   renderGrid();
 })();
