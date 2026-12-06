@@ -507,7 +507,7 @@ button { font-family: inherit; cursor: pointer; }
     </div>
     <p class="hero-sub">Cada ventanita guarda un recuerdo bonito, una acuarela llena de color y un impulso para mirar al futuro con ilusión. ✨</p>
     <div class="hero-meta">
-      <span class="pill" id="date-pill">❄️ Hoy: 5 de diciembre</span>
+      <span class="pill" id="date-pill">❄️ Hoy: 6 de diciembre</span>
       <span class="pill" id="count-pill">Abiertos: 0 / 24</span>
     </div>
     <div class="toolbar">
@@ -658,7 +658,7 @@ button { font-family: inherit; cursor: pointer; }
     toast._t = setTimeout(function () { el.classList.remove("show"); }, 2300);
   }
 
-  // En diciembre se usa la fecha real (máx. 24). Fuera de diciembre (p. ej. enero) quedan todas abiertas.
+  // En diciembre se usa la fecha real (máx. 24). Fuera de diciembre quedan todas disponibles.
   function getActiveDay() {
     var now = new Date();
     if (now.getMonth() === 11) {
@@ -686,7 +686,7 @@ button { font-family: inherit; cursor: pointer; }
 
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "door" + (!unlocked ? " locked" : "") + (isOpened ? " opened" : "");
+      btn.className = "door" + (!unlocked ? " locked" : isOpened ? " opened" : "");
       btn.setAttribute("data-kind", item.kind);
 
       var num = document.createElement("span");
@@ -695,17 +695,17 @@ button { font-family: inherit; cursor: pointer; }
 
       var ico = document.createElement("span");
       ico.className = "door-icon";
-      ico.textContent = !unlocked ? "🔒" : isLoved ? "❤️" : item.emoji;
+      ico.textContent = !unlocked ? "🔒" : !isOpened ? "🎀" : isLoved ? "❤️" : item.emoji;
 
       var sub = document.createElement("span");
       sub.className = "door-sub";
       if (!unlocked) {
         var diff = d - active;
         sub.textContent = "Faltan " + diff + (diff === 1 ? " día" : " días");
-      } else if (isOpened) {
-        sub.textContent = item.label;
+      } else if (!isOpened) {
+        sub.textContent = "Abrir caja";
       } else {
-        sub.textContent = item.kind === "photo" ? "Recuerdo" : item.kind === "music" ? "Regalo final" : "Sorpresa";
+        sub.textContent = item.label;
       }
 
       btn.append(num, ico, sub);
@@ -728,13 +728,20 @@ button { font-family: inherit; cursor: pointer; }
   }
 
   function openDay(dayNum) {
+    if (dayNum > getActiveDay()) {
+      toast("🔒 Aún no toca abrir este día");
+      return;
+    }
+    var item = DAYS.find(function (x) { return x.day === dayNum; });
+    if (!item) return;
+
     currentModalDay = dayNum;
     if (!state.opened[dayNum]) {
       state.opened[dayNum] = true;
       saveState();
       renderGrid();
     }
-    var item = DAYS[dayNum - 1];
+
     document.getElementById("modal-title").textContent = "Día " + dayNum + " · " + item.label;
     document.getElementById("modal-message").textContent = item.msg;
     document.getElementById("note-input").value = state.notes[dayNum] || "";
@@ -767,8 +774,9 @@ button { font-family: inherit; cursor: pointer; }
     document.getElementById("day-modal").classList.add("open");
   }
 
-  // Al cerrar se vacía el marco, así la canción se detiene.
+  // Al cerrar se vacía el marco para detener el audio y se limpia el día activo.
   function closeDay() {
+    currentModalDay = null;
     document.getElementById("modal-art-frame").textContent = "";
     document.getElementById("day-modal").classList.remove("open");
   }
